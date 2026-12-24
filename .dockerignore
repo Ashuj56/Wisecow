@@ -7,6 +7,7 @@
 .github
 k8s
 README.md
+assets
 Dockerfile
 .dockerignore
 

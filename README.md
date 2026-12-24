@@ -80,18 +80,6 @@ flowchart LR
 
 ## Result
 
-Accessing `https://wisecow.localhost` over end-to-end TLS serves the Wisecow fortune output in the browser:
+Accessing `https://wisecow.localhost:8443` over end-to-end TLS serves the Wisecow fortune output in the browser:
 
-```text
- _________________________________________
-/ He draweth out the thread of his        \
-| verbosity finer than the staple of his  |
-| argument. -- William Shakespeare,       |
-\ "Love's Labour's Lost"                  /
- -----------------------------------------
-        \   ^__^
-         \  (oo)\_______
-            (__)\       )\/\
-                ||----w |
-                ||     ||
-```
+![Wisecow HTTPS Output](assets/wisecow-output.png)
