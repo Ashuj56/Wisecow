@@ -42,6 +42,7 @@ jobs:
     name: Deploy to Kubernetes
     needs: build-and-push
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: [self-hosted, Linux, x64]
 
     steps:
       - name: Checkout repository

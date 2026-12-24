@@ -1,5 +1,24 @@
+# Generated TLS certificates and CA artifacts (k8s/generate-tls-secret.sh)
 certs/
 *.crt
 *.key
 *.pem
+*.csr
+*.srl
+*.ext
+
+# Runtime FIFO created if wisecow.sh is executed locally
+response
+
+# Sensitive environment / cluster configs
+.env
+.env.*
+kubeconfig
+*.kubeconfig
+
+# GitHub Actions self-hosted runner (contains binaries and credentials)
+actions-runner/
+
+# OS metadata
 .DS_Store
+Thumbs.db

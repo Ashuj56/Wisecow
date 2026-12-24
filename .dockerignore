@@ -1,8 +1,34 @@
+# Version control & repo metadata
 .git
+.gitignore
+.gitattributes
+
+# CI/CD, Kubernetes manifests, and docs (not needed in container image)
 .github
 k8s
-certs
 README.md
+Dockerfile
+.dockerignore
+
+# Generated TLS certificates and CA artifacts
+certs
 *.crt
 *.key
 *.pem
+*.csr
+*.srl
+*.ext
+
+# Runtime FIFO & sensitive configs
+response
+.env
+.env.*
+kubeconfig
+*.kubeconfig
+
+# GitHub Actions self-hosted runner
+actions-runner
+
+# OS metadata
+.DS_Store
+Thumbs.db
