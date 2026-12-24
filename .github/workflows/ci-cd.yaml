@@ -1,0 +1,100 @@
+name: Wisecow CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Kubernetes
+    needs: build-and-push
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+
+    env:
+      KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Validate deployment credentials
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG secret is missing."
+            exit 1
+          fi
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "$KUBECONFIG_B64" | base64 --decode \
+            > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Verify cluster connection
+        run: |
+          kubectl cluster-info
+          kubectl get nodes
+
+      - name: Create namespace if missing
+        run: |
+          kubectl create namespace wisecow --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply Kubernetes configuration
+        run: |
+          kubectl apply -n wisecow -f k8s/nginx-configmap.yaml
+
+          kubectl apply -n wisecow -f k8s/deployment.yaml
+
+          kubectl apply -n wisecow -f k8s/service.yaml
+
+          kubectl apply -n wisecow -f k8s/ingress.yaml
+
+      - name: Update application image
+        run: |
+          kubectl set image deployment/wisecow wisecow=${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }} -n wisecow
+
+      - name: Verify deployment rollout
+        run: |
+          kubectl rollout status deployment/wisecow -n wisecow --timeout=180s
+
+          kubectl get pods -n wisecow
+          kubectl get services -n wisecow
+          kubectl get ingress -n wisecow
