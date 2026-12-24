@@ -7,8 +7,9 @@ certs/
 *.srl
 *.ext
 
-# Runtime FIFO created if wisecow.sh is executed locally
+# Runtime FIFO & logs
 response
+*.log
 
 # Sensitive environment / cluster configs
 .env

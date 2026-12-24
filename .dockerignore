@@ -6,6 +6,7 @@
 # CI/CD, Kubernetes manifests, and docs (not needed in container image)
 .github
 k8s
+scripts
 README.md
 assets
 Dockerfile
