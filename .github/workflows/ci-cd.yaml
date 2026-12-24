@@ -42,34 +42,15 @@ jobs:
     name: Deploy to Kubernetes
     needs: build-and-push
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-
-    env:
-      KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+    runs-on: [self-hosted, Linux, x64]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
-
-      - name: Validate deployment credentials
-        run: |
-          if [ -z "$KUBECONFIG_B64" ]; then
-            echo "KUBECONFIG secret is missing."
-            exit 1
-          fi
-
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p "$HOME/.kube"
-          printf '%s' "$KUBECONFIG_B64" | base64 --decode \
-            > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
-
       - name: Verify cluster connection
         run: |
+          kubectl config current-context
           kubectl cluster-info
           kubectl get nodes
 
